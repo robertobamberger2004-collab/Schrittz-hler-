@@ -15,6 +15,14 @@ interface StepStore {
 }
 
 /**
+ * Schreibt gelaufene Meter für die Weltreise gut. Wird in derselben Transaktion wie die Tagesschritte
+ * aufgerufen: Jeder neue Schritt wird genau einmal gutgeschrieben, nie doppelt und nie gar nicht.
+ */
+interface TravelLedger {
+    suspend fun credit(date: LocalDate, meters: Double)
+}
+
+/**
  * Verarbeitet Sensor-Messwerte seriell und atomar:
  * Zustand laden -> [StepAccumulator] -> Tagesschritte + neuen Zustand in einer Transaktion schreiben.
  *
@@ -23,6 +31,9 @@ interface StepStore {
  */
 class StepRecorder(
     private val store: StepStore,
+    private val ledger: TravelLedger? = null,
+    /** Aktuelle Schrittlänge in Metern; wird beim Gutschreiben festgehalten, spätere Änderungen wirken nicht zurück. */
+    private val strideMeters: () -> Double = { 0.0 },
     private val today: () -> LocalDate = { LocalDate.now() },
 ) {
     private val mutex = Mutex()
@@ -41,7 +52,10 @@ class StepRecorder(
                 ),
             )
             if (result.addedSteps > 0) {
-                store.addSteps(result.date, result.addedSteps.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+                val steps = result.addedSteps.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                store.addSteps(result.date, steps)
+                val meters = steps * strideMeters()
+                if (ledger != null && meters > 0.0) ledger.credit(result.date, meters)
             }
             if (result.newState != state) {
                 store.saveState(result.newState)
