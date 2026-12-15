@@ -1,6 +1,7 @@
 package com.example.schrittzaehler.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -17,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.schrittzaehler.ui.theme.StepColors
@@ -48,10 +50,12 @@ fun StatTile(
     value: String,
     modifier: Modifier = Modifier,
     hint: String? = null,
+    onClick: (() -> Unit)? = null,
 ) {
+    val shape = RoundedCornerShape(20.dp)
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        modifier = if (onClick != null) modifier.clip(shape).clickable(onClick = onClick) else modifier,
+        shape = shape,
         color = StepColors.Surface,
         border = BorderStroke(1.dp, StepColors.Outline),
     ) {

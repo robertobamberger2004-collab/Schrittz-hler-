@@ -22,6 +22,7 @@
     <string name="tile_remaining_hint">Schritte bis zum Ziel</string>
     <string name="unit_km">%1$s km</string>
     <string name="unit_kcal">≈ %1$s kcal</string>
+    <string name="kcal_hint">bei %1$d kg · tippen zum Ändern</string>
     <string name="section_week">Letzte 7 Tage</string>
     <string name="section_stats">Statistik</string>
     <string name="stat_streak">Serie</string>
@@ -50,9 +51,9 @@
     <!-- Einstellungsdialog -->
     <string name="settings_title">Einstellungen</string>
     <string name="settings_goal">Tagesziel (Schritte)</string>
-    <string name="settings_stride">Schrittlänge (cm)</string>
+    <string name="settings_height">Körpergröße (cm)</string>
     <string name="settings_weight">Gewicht (kg)</string>
-    <string name="settings_hint">Schrittlänge und Gewicht beeinflussen nur Distanz und Kalorienschätzung.</string>
+    <string name="settings_hint">Aus der Körpergröße wird die Schrittlänge geschätzt (aktuell ca. %1$d cm), aus Gewicht und Strecke der Kalorienverbrauch beim Gehen. Du kannst beides jederzeit ändern; alte Tage werden dann ebenfalls neu berechnet.</string>
     <string name="save">Speichern</string>
     <string name="cancel">Abbrechen</string>
     <string name="loading">Lade Daten …</string>

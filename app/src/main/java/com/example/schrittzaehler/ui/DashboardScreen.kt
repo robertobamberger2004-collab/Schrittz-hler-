@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.schrittzaehler.R
+import com.example.schrittzaehler.core.DashboardModel
 import com.example.schrittzaehler.core.DashboardUiState
 import com.example.schrittzaehler.core.UserSettings
 import com.example.schrittzaehler.ui.components.NoticeCard
@@ -189,6 +190,8 @@ fun DashboardScreen(
             StatTile(
                 label = stringResource(R.string.tile_calories),
                 value = stringResource(R.string.unit_kcal, steps.format(state.kcal)),
+                hint = stringResource(R.string.kcal_hint, settings.weightKg),
+                onClick = { showSettings = true },
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
             StatTile(
@@ -273,7 +276,7 @@ private fun SettingsDialog(
     onSave: (UserSettings) -> Unit,
 ) {
     var goal by remember { mutableStateOf(settings.dailyGoal.toString()) }
-    var stride by remember { mutableStateOf(settings.strideCm.toString()) }
+    var height by remember { mutableStateOf(settings.heightCm.toString()) }
     var weight by remember { mutableStateOf(settings.weightKg.toString()) }
 
     AlertDialog(
@@ -282,10 +285,14 @@ private fun SettingsDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 NumberField(stringResource(R.string.settings_goal), goal) { goal = it }
-                NumberField(stringResource(R.string.settings_stride), stride) { stride = it }
+                NumberField(stringResource(R.string.settings_height), height) { height = it }
                 NumberField(stringResource(R.string.settings_weight), weight) { weight = it }
+                val strideCm = DashboardModel.strideCm(
+                    (height.toIntOrNull() ?: settings.heightCm)
+                        .coerceIn(UserSettings.MIN_HEIGHT_CM, UserSettings.MAX_HEIGHT_CM),
+                ).toInt()
                 Text(
-                    text = stringResource(R.string.settings_hint),
+                    text = stringResource(R.string.settings_hint, strideCm),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -297,7 +304,7 @@ private fun SettingsDialog(
                     onSave(
                         UserSettings(
                             dailyGoal = goal.toIntOrNull() ?: settings.dailyGoal,
-                            strideCm = stride.toIntOrNull() ?: settings.strideCm,
+                            heightCm = height.toIntOrNull() ?: settings.heightCm,
                             weightKg = weight.toIntOrNull() ?: settings.weightKg,
                         ),
                     )

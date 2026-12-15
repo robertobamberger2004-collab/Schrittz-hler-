@@ -6,7 +6,7 @@ Stand: 2026-12-15
 
 | Bereich | Status | Nachweis |
 |---|---|---|
-| Kernlogik (Schritt-Delta, Neustart, Tageswechsel, Statistik) | **fertig, getestet** | 30 JUnit-Tests ausgeführt, alle grün; Mutationsprüfung bestanden |
+| Kernlogik (Schritt-Delta, Neustart, Tageswechsel, Statistik) | **fertig, getestet** | 33 JUnit-Tests ausgeführt, alle grün; Mutationsprüfung bestanden |
 | Room-Datenschicht, Service, Worker, BootReceiver, Compose-UI | **kompiliert** | GitHub-Actions-Build vom 2026-12-15 erfolgreich (Lauf 49450394717), 30 Unit-Tests grün |
 | Gradle-Build / APK | **erfolgreich (Debug-APK)** | Build läuft in GitHub Actions (`.github/workflows/build.yml`); lokal in der Sandbox gesperrt |
 | Test auf echtem Gerät | **offen** | Checkliste in Abschnitt 5 |
@@ -76,7 +76,7 @@ Nützlich: `adb logcat -s StepCounterService TrackingController` und `adb shell 
 - **Tageszuordnung:** Schritte gehören zu dem Tag, an dem der Messwert verarbeitet wird. Fallen Service und Worker über Mitternacht aus, landen die Schritte vor Mitternacht am Folgetag.
 - **Verlust beim Herunterfahren:** Schritte zwischen dem letzten gespeicherten Messwert und dem Ausschalten fehlen.
 - **Hersteller-Akkuoptimierung:** Manche Hersteller beenden Dienste trotz Foreground-Service. Der Worker und die Nachträge begrenzen den Schaden, ersetzen aber keine Ausnahme in den Akku-Einstellungen. Die App verlinkt dorthin.
-- **Kalorien:** Pauschal 0,04 kcal pro Schritt bei 70 kg, linear mit dem Gewicht. Nicht kalibriert; im UI als „≈" gekennzeichnet.
+- **Kalorien:** Aktive Kalorien = Strecke × Gewicht × 0,5 kcal/kg/km (ACSM-Gehgleichung, ohne Ruheumsatz). Schrittlänge = Körpergröße × 0,414. Gemessene Gesamtwerte inkl. Ruhe liegen bei ca. 0,75 kcal/kg/km; Einzelwerte weichen typisch um ±20 % ab. Gewicht/Größe-Änderungen rechnen auch vergangene Tage neu (es wird nur die Schrittzahl gespeichert).
 - **Sensorwert als Float:** Ab ~16,7 Millionen Schritten seit Boot nicht mehr exakt. In der Praxis nicht erreichbar.
 - **Verlauf:** Serie und Bestwert beziehen sich auf die letzten 90 Tage.
 - **Nicht enthalten:** Compose-UI-Tests, Instrumented Tests, Datenexport/-löschung, englische Lokalisierung, Datenschutzerklärung. Für Google Play ist zusätzlich die Deklaration für Foreground-Services vom Typ „health" nötig.

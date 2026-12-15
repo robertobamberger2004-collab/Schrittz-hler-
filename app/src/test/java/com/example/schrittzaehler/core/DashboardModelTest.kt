@@ -13,10 +13,33 @@ class DashboardModelTest {
     private fun ago(n: Long) = today.minusDays(n)
 
     @Test
-    fun distanceAndCalories() {
-        assertEquals(7.5, DashboardModel.distanceKm(10_000, 75), 1e-9)
-        assertEquals(400, DashboardModel.kcal(10_000, 70))
-        assertEquals(600, DashboardModel.kcal(10_000, 105))
+    fun strideAndDistanceDeriveFromHeight() {
+        assertEquals(72.45, DashboardModel.strideCm(175), 1e-9)
+        assertEquals(7.245, DashboardModel.distanceKm(10_000, 175), 1e-9)
+        assertTrue(DashboardModel.distanceKm(10_000, 190) > DashboardModel.distanceKm(10_000, 160))
+    }
+
+    @Test
+    fun caloriesFollowDistanceTimesWeightTimesHalfKcal() {
+        // 10.000 Schritte, 175 cm -> 7,245 km; 70 kg * 7,245 km * 0,5 = 253,6 -> 254
+        assertEquals(254, DashboardModel.kcal(10_000, 175, 70))
+        // doppeltes Gewicht = doppelter Verbrauch (bis auf Rundung)
+        assertEquals(507, DashboardModel.kcal(10_000, 175, 140))
+        assertEquals(0, DashboardModel.kcal(0, 175, 70))
+    }
+
+    @Test
+    fun heavierOrTallerPersonBurnsMore() {
+        assertTrue(DashboardModel.kcal(8_000, 175, 90) > DashboardModel.kcal(8_000, 175, 60))
+        assertTrue(DashboardModel.kcal(8_000, 190, 75) > DashboardModel.kcal(8_000, 160, 75))
+    }
+
+    @Test
+    fun uiStateUsesWeightAndHeightFromSettings() {
+        val light = DashboardModel.build(today, mapOf(today to 10_000), UserSettings(heightCm = 175, weightKg = 60))
+        val heavy = DashboardModel.build(today, mapOf(today to 10_000), UserSettings(heightCm = 175, weightKg = 100))
+        assertTrue(heavy.kcal > light.kcal)
+        assertEquals(light.distanceKm, heavy.distanceKm, 1e-9)
     }
 
     @Test
@@ -99,9 +122,9 @@ class DashboardModelTest {
 
     @Test
     fun settingsAreClampedToSaneRanges() {
-        val s = UserSettings(dailyGoal = 5, strideCm = 999, weightKg = 1).sanitized()
+        val s = UserSettings(dailyGoal = 5, heightCm = 999, weightKg = 1).sanitized()
         assertEquals(UserSettings.MIN_GOAL, s.dailyGoal)
-        assertEquals(UserSettings.MAX_STRIDE_CM, s.strideCm)
+        assertEquals(UserSettings.MAX_HEIGHT_CM, s.heightCm)
         assertEquals(UserSettings.MIN_WEIGHT_KG, s.weightKg)
     }
 }

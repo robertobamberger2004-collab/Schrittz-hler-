@@ -9,7 +9,7 @@ Native Android-App (Kotlin, Jetpack Compose, Material 3). Zählt Schritte im Hin
 Voraussetzungen: Android Studio (aktuell) oder JDK 17+ mit Android SDK 35.
 
 ```bash
-./gradlew testDebugUnitTest   # 30 JVM-Unit-Tests der Kernlogik
+./gradlew testDebugUnitTest   # 33 JVM-Unit-Tests der Kernlogik
 ./gradlew assembleDebug       # app/build/outputs/apk/debug/
 ```
 
@@ -43,4 +43,4 @@ Ablauf: Der Hardware-Zähler `TYPE_STEP_COUNTER` liefert Schritte seit dem Boot.
 - `StepCounterService.MAX_REPORT_LATENCY_US`: Batching des Sensors (10 s)
 - `StepSyncWorker`: Intervall 15 Min (Minimum von WorkManager)
 - `HISTORY_DAYS` in `DashboardModel.kt`: Verlauf für Serie/Bestwert (90)
-- `KCAL_PER_STEP_AT_70KG`: Kalorien-Schätzfaktor (0,04)
+- `NET_KCAL_PER_KG_PER_KM` (0,5) und `STEP_LENGTH_PER_HEIGHT` (0,414) in `DashboardModel.kt`: Kalorien- und Schrittlängen-Faktor

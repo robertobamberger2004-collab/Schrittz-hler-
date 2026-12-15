@@ -20,7 +20,7 @@ class SettingsStore(context: Context) {
         val s = settings.sanitized()
         prefs.edit()
             .putInt(KEY_GOAL, s.dailyGoal)
-            .putInt(KEY_STRIDE, s.strideCm)
+            .putInt(KEY_HEIGHT, s.heightCm)
             .putInt(KEY_WEIGHT, s.weightKg)
             .apply()
         _state.value = s
@@ -35,14 +35,14 @@ class SettingsStore(context: Context) {
         val d = UserSettings()
         return UserSettings(
             dailyGoal = prefs.getInt(KEY_GOAL, d.dailyGoal),
-            strideCm = prefs.getInt(KEY_STRIDE, d.strideCm),
+            heightCm = prefs.getInt(KEY_HEIGHT, d.heightCm),
             weightKg = prefs.getInt(KEY_WEIGHT, d.weightKg),
         ).sanitized()
     }
 
     private companion object {
         const val KEY_GOAL = "daily_goal"
-        const val KEY_STRIDE = "stride_cm"
+        const val KEY_HEIGHT = "height_cm"
         const val KEY_WEIGHT = "weight_kg"
         const val KEY_BATTERY_DISMISSED = "battery_hint_dismissed"
     }
