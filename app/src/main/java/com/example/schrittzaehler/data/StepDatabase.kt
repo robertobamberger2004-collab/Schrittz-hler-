@@ -53,16 +53,35 @@ interface StepDao {
 }
 
 @Database(
-    entities = [DailyStepsEntity::class, TrackerStateEntity::class],
-    version = 1,
-    exportSchema = false,
+    entities = [
+        DailyStepsEntity::class, TrackerStateEntity::class,
+        TripStateEntity::class, JourneyEntity::class, PlaceVisitEntity::class, TripDailyEntity::class,
+    ],
+    version = 2,
+    exportSchema = true,
 )
 abstract class StepDatabase : RoomDatabase() {
     abstract fun stepDao(): StepDao
+    abstract fun tripDao(): TripDao
 
     companion object {
         fun create(context: Context): StepDatabase =
-            Room.databaseBuilder(context.applicationContext, StepDatabase::class.java, "steps.db").build()
+            Room.databaseBuilder(context.applicationContext, StepDatabase::class.java, "steps.db")
+                .addMigrations(MIGRATION_1_2)
+                .build()
+    }
+}
+
+/**
+ * 1 -> 2: nur neue Tabellen für die Weltreise; die Schritt-Tabellen bleiben unberührt.
+ * Die SQL-Texte müssen exakt dem von Room exportierten Schema (schemas/.../2.json) entsprechen.
+ */
+val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `trip_state` (`id` INTEGER NOT NULL, `poolMeters` REAL NOT NULL, `enabled` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `journey` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `startLat` REAL NOT NULL, `startLon` REAL NOT NULL, `startName` TEXT NOT NULL, `destLat` REAL NOT NULL, `destLon` REAL NOT NULL, `destName` TEXT NOT NULL, `routeFile` TEXT NOT NULL, `totalMeters` REAL NOT NULL, `ferryMeters` REAL NOT NULL, `progressMeters` REAL NOT NULL, `status` TEXT NOT NULL, `startedAtMs` INTEGER NOT NULL, `finishedAtMs` INTEGER)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `place_visit` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `journeyId` INTEGER NOT NULL, `lat` REAL NOT NULL, `lon` REAL NOT NULL, `atMeters` REAL NOT NULL, `city` TEXT, `country` TEXT, `countryCode` TEXT, `resolved` INTEGER NOT NULL, `kind` TEXT NOT NULL, `atMs` INTEGER NOT NULL)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `trip_daily` (`date` TEXT NOT NULL, `meters` REAL NOT NULL, PRIMARY KEY(`date`))")
     }
 }
 

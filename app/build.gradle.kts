@@ -40,6 +40,11 @@ android {
     }
 }
 
+ksp {
+    // Room schreibt das Datenbankschema hierhin; es wird eingecheckt und belegt die Migrationen.
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -57,6 +62,7 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
+    implementation(libs.maplibre)
     implementation(libs.work.runtime.ktx)
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)

@@ -28,8 +28,13 @@ class StepRepository(
     private val dao: StepDao,
     private val recorder: StepRecorder,
     private val dateFlow: Flow<LocalDate> = dateTicker(),
+    private val onRecorded: suspend () -> Unit = {},
 ) {
-    suspend fun onSample(sample: SensorSample) = recorder.onSample(sample)
+    suspend fun onSample(sample: SensorSample) {
+        recorder.onSample(sample)
+        // Ein Fehler der Weltreise darf die Schrittzählung nie stören.
+        try { onRecorded() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { /* nächster Messwert versucht es erneut */ }
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeSnapshot(): Flow<Snapshot> =
