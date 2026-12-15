@@ -28,6 +28,7 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.offline.OfflineManager
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
@@ -81,6 +82,16 @@ fun TripMap(
     val styleJson = remember { context.assets.open("map_style_dark.json").bufferedReader().use { it.readText() } }
     val mapView = remember {
         MapLibre.getInstance(context.applicationContext)
+        // Größerer Kachel-Cache: bereits gesehene Kartenbereiche bleiben auch ohne Internet sichtbar.
+        try {
+            OfflineManager.getInstance(context.applicationContext).setMaximumAmbientCacheSize(
+                200L * 1024 * 1024,
+                object : OfflineManager.FileSourceCallback {
+                    override fun onSuccess() {}
+                    override fun onError(message: String) {}
+                },
+            )
+        } catch (e: Exception) { /* Cache bleibt bei der Standardgröße */ }
         MapView(context)
     }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }

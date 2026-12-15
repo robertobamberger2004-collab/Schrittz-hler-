@@ -81,9 +81,32 @@ Nützlich: `adb logcat -s StepCounterService TrackingController` und `adb shell 
 - **Verlauf:** Serie und Bestwert beziehen sich auf die letzten 90 Tage.
 - **Nicht enthalten:** Compose-UI-Tests, Instrumented Tests, Datenexport/-löschung, englische Lokalisierung, Datenschutzerklärung. Für Google Play ist zusätzlich die Deklaration für Foreground-Services vom Typ „health" nötig.
 
-## 7. Nächste Schritte
+## 7. Weltreise (neu)
 
-1. Sandbox-Netzwerk freigeben (dl.google.com, maven.google.com bzw. dl.google.com/dl/android/maven2, repo.maven.apache.org, services.gradle.org, plugins.gradle.org) oder lokal in Android Studio öffnen.
-2. `./gradlew testDebugUnitTest assembleDebug`; Kompilierfehler und Versionskonflikte beheben.
-3. Checkliste aus Abschnitt 5 auf einem Gerät durchgehen und die Ergebnisse hier eintragen.
-4. Erst danach Zusatzfunktionen (Export, Widgets, englische Texte) angehen.
+**Funktion:** Eigener Menüpunkt „Weltreise" mit Vollbild-Karte. Start und Ziel weltweit per Suche oder Karten-Tipp; die Route folgt echten Fußwegen. Jeder gezählte Schritt bringt die virtuelle Position um die eingestellte Schrittlänge voran, auch bei geschlossener App.
+
+**Bausteine**
+- Karte: MapLibre 13.8.0 mit OpenFreeMap-Vektorkacheln (kostenlos, ohne Schlüssel), dunkler Stil aus `tools/make_dark_style.py` (`assets/map_style_dark.json`).
+- Routing: OSRM-Fußprofil (`routing.openstreetmap.de/routed-foot`), mit `radiuses=1000`, sonst wird der Punkt beliebig weit versetzt. Ortssuche und Ortsnamen: Nominatim (1 Anfrage/s, eigener User-Agent).
+- Schritte → Meter: `StepRecorder` schreibt Meter in **derselben Transaktion** wie die Tagesschritte in ein Guthaben (`trip_state.poolMeters`). `TripEngine.sync()` verbraucht es entlang der Route. Relative SQL-Updates, ein Mutex: nichts wird doppelt gezählt oder überschrieben.
+- Überschuss bei Ankunft bleibt im Guthaben und gilt für die nächste Reise.
+- Fähren/Überfahrten (nicht begehbar): kosten keine Schritte, gestrichelt, separat ausgewiesen. Die Position bleibt nie mitten auf einer Fähre stehen. *Das war meine Annahme; die Vorgabe sagte nur „gesondert behandeln".*
+- Anzeige: Nur die zurückgelegte Strecke wird je gezeichnet (`RoutePath.trail`, getestet). Zukünftige Abschnitte erreichen die Karte nie.
+- Speicherung: Room v2 (`journey`, `place_visit`, `trip_daily`, `trip_state`), vollständige Routen als gzip-Dateien (`files/routes`). Migration 1→2 nur mit neuen Tabellen; SQL stimmt mit dem exportierten Schema `app/schemas/.../2.json` überein.
+- Orte: Alle ~25 km wird ein Ort vorgemerkt und bei Internet per Rückwärtssuche benannt (Länder/Städte-Statistik). Aktuelle Straße kommt offline aus der Route.
+- ETA: verbleibende Gehmeter ÷ Ø Reisemeter/Tag der letzten 14 Tage (nur Tage seit Reisebeginn). Ohne Aktivität keine Schätzung.
+
+**Tests:** 97 Unit-Tests (Geo, Polyline, Route, Fortschritt, Fähren, Ankunft/Überschuss, OSRM- und Nominatim-Parser, ETA, Ledger ohne Doppelzählung). Nicht automatisch getestet: Karte, Room-Migration, echte Netzwerkaufrufe, Verhalten auf dem Gerät.
+
+**Grenzen / Risiken**
+- Routing nur zwischen Orten, die zu Fuß (plus Fähre) verbunden sind. Sonst Meldung „keine Fußverbindung" (z. B. Kontinentwechsel ohne Fähre).
+- Kostenlose Dienste ohne Zusage (OSRM-Demo, Nominatim, OpenFreeMap); Ausfall oder Limits möglich. Bei Bedarf wären eigene Server nötig (kostenpflichtig, nur nach Rücksprache).
+- Schritte vor der ersten Reise zählen nicht. Zwischen zwei Reisen angesammelte Schritte bleiben als Guthaben.
+- Karte offline nur für bereits angesehene Bereiche (Kachel-Cache, bis 200 MB).
+- Sehr lange Routen (mehrere 1000 km) brauchen beim ersten Berechnen einige Sekunden.
+
+## 8. Nächste Schritte
+
+1. Weltreise auf einem Gerät prüfen (Karte, Tippen, Suche, Fortschritt bei geschlossener App, Neustart).
+2. Checkliste aus Abschnitt 5 durchgehen.
+3. Optional: Karten-Download für Offline-Regionen, Export, englische Texte.
