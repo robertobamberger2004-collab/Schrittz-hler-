@@ -7,11 +7,11 @@ Stand: 2026-12-15
 | Bereich | Status | Nachweis |
 |---|---|---|
 | Kernlogik (Schritt-Delta, Neustart, Tageswechsel, Statistik) | **fertig, getestet** | 30 JUnit-Tests ausgeführt, alle grün; Mutationsprüfung bestanden |
-| Room-Datenschicht, Service, Worker, BootReceiver, Compose-UI | **geschrieben, NICHT kompiliert** | nur Syntax-, XML- und Referenzprüfung (siehe 4.) |
-| Gradle-Build / APK | **nicht ausgeführt** | in der Arbeitsumgebung sind Google-Maven, Maven Central, Gradle-Server und Android SDK gesperrt |
-| Test auf echtem Gerät | **nicht durchgeführt** | Checkliste in Abschnitt 5 |
+| Room-Datenschicht, Service, Worker, BootReceiver, Compose-UI | **kompiliert** | GitHub-Actions-Build vom 2026-12-15 erfolgreich (Lauf 49450394717), 30 Unit-Tests grün |
+| Gradle-Build / APK | **erfolgreich (Debug-APK)** | Build läuft in GitHub Actions (`.github/workflows/build.yml`); lokal in der Sandbox gesperrt |
+| Test auf echtem Gerät | **offen** | Checkliste in Abschnitt 5 |
 
-Erst nach `./gradlew testDebugUnitTest assembleDebug` und einem Geräte-Durchlauf ist die App als „funktioniert" zu bewerten.
+Die App baut. Ob sie auf dem Gerät zuverlässig zählt, zeigt erst der Geräte-Durchlauf (Abschnitt 5).
 
 ## 2. Meilensteine
 
