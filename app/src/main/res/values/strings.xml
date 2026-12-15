@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Schrittzähler</string>
+
+    <!-- Benachrichtigung -->
+    <string name="channel_tracking_name">Schrittaufzeichnung</string>
+    <string name="channel_tracking_description">Dauerhafte Anzeige, solange Schritte im Hintergrund gezählt werden.</string>
+    <string name="notification_title">Schrittzähler aktiv</string>
+    <string name="notification_text_steps">Heute: %1$s Schritte</string>
+    <string name="notification_text_idle">Schritte werden im Hintergrund erfasst</string>
+
+    <!-- Dashboard -->
+    <string name="today">Heute</string>
+    <string name="today_short">Heute</string>
+    <string name="steps_of_goal">von %1$s Schritten</string>
+    <string name="goal_reached">Ziel erreicht</string>
+    <string name="goal_percent">%1$d %% vom Ziel</string>
+    <string name="ring_description">%1$s von %2$s Schritten, %3$d Prozent</string>
+    <string name="tile_distance">Distanz</string>
+    <string name="tile_calories">Kalorien</string>
+    <string name="tile_remaining">Noch offen</string>
+    <string name="tile_remaining_hint">Schritte bis zum Ziel</string>
+    <string name="unit_km">%1$s km</string>
+    <string name="unit_kcal">≈ %1$s kcal</string>
+    <string name="section_week">Letzte 7 Tage</string>
+    <string name="section_stats">Statistik</string>
+    <string name="stat_streak">Serie</string>
+    <string name="stat_streak_value">%1$d Tage</string>
+    <string name="stat_streak_hint">Ziel in Folge erreicht</string>
+    <string name="stat_average">Ø 7 Tage</string>
+    <string name="stat_average_hint">ohne heute</string>
+    <string name="stat_best">Bestwert</string>
+    <string name="stat_best_hint">letzte 90 Tage</string>
+    <string name="chart_day_description">%1$s: %2$s Schritte</string>
+    <string name="chart_goal_label">Ziel</string>
+    <string name="settings_open">Einstellungen</string>
+
+    <!-- Status / Berechtigungen -->
+    <string name="permission_title">Berechtigung erforderlich</string>
+    <string name="permission_body">Für das Zählen der Schritte braucht die App den Zugriff auf deine körperliche Aktivität. Die Daten bleiben auf dem Gerät.</string>
+    <string name="permission_grant">Berechtigung erteilen</string>
+    <string name="permission_app_settings">App-Einstellungen</string>
+    <string name="no_sensor_title">Kein Schrittzähler-Sensor</string>
+    <string name="no_sensor_body">Dieses Gerät meldet keinen Hardware-Schrittzähler. Die App kann hier keine Schritte erfassen.</string>
+    <string name="battery_title">Zuverlässigkeit im Hintergrund</string>
+    <string name="battery_body">Manche Hersteller beenden Hintergrunddienste aggressiv. Nimm die App in den Akku-Einstellungen von der Optimierung aus, damit nichts verloren geht.</string>
+    <string name="battery_open">Akku-Einstellungen</string>
+    <string name="battery_dismiss">Ausblenden</string>
+
+    <!-- Einstellungsdialog -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_goal">Tagesziel (Schritte)</string>
+    <string name="settings_stride">Schrittlänge (cm)</string>
+    <string name="settings_weight">Gewicht (kg)</string>
+    <string name="settings_hint">Schrittlänge und Gewicht beeinflussen nur Distanz und Kalorienschätzung.</string>
+    <string name="save">Speichern</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="loading">Lade Daten …</string>
+</resources>
