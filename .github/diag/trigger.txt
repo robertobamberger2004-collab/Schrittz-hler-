@@ -1,1 +1,1 @@
-diag run 1
+diag run 2
