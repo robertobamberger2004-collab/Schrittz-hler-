@@ -1,55 +1,46 @@
 #!/usr/bin/env bash
 UA="SchrittzaehlerDiag/1.0 (https://github.com/robertobamberger2004-collab/Schrittz-hler-)"
 OUT=diag_out; mkdir -p $OUT
-R=https://routing.openstreetmap.de/routed-foot/route/v1/foot
-q() { curl -sS -A "$UA" -m 120 "$1" | python3 -c "
-import json,sys
+N=https://routing.openstreetmap.de/routed-foot/nearest/v1/foot
+echo "=== OSRM-Fuß Abdeckung: nearest (Radius egal, wir sehen die Snap-Distanz) ==="
+python3 - <<'PY'
+import json,urllib.request,time
+UA="SchrittzaehlerDiag/1.0 (https://github.com/robertobamberger2004-collab/Schrittz-hler-)"
+cities={"Hamburg":(9.99,53.55),"Moskau":(37.62,55.75),"Istanbul":(28.98,41.01),"Teheran":(51.39,35.69),"Delhi":(77.21,28.61),
+"Peking":(116.41,39.90),"Bangkok":(100.50,13.76),"Singapur":(103.82,1.35),"Tokio":(139.69,35.69),"Seoul":(126.98,37.57),
+"Dubai":(55.27,25.20),"Kairo":(31.24,30.04),"Nairobi":(36.82,-1.29),"Lagos":(3.38,6.52),"Johannesburg":(28.05,-26.20),
+"Kapstadt":(18.42,-33.92),"Sydney":(151.21,-33.87),"Auckland":(174.76,-36.85),"Anchorage":(-149.9,61.22),"Vancouver":(-123.12,49.28),
+"New York":(-74.01,40.71),"Mexiko-Stadt":(-99.13,19.43),"Bogota":(-74.07,4.71),"Lima":(-77.04,-12.05),"Sao Paulo":(-46.63,-23.55),
+"Buenos Aires":(-58.38,-34.60),"Reykjavik":(-21.94,64.15),"London":(-0.13,51.51),"Rom":(12.50,41.90),"Honolulu":(-157.86,21.31),
+"Ulan-Bator":(106.91,47.89),"Wladiwostok":(131.89,43.12),"Jakarta":(106.85,-6.21),"Manila":(120.98,14.60)}
+for n,(lo,la) in cities.items():
+    u=f"https://routing.openstreetmap.de/routed-foot/nearest/v1/foot/{lo},{la}?number=1"
+    try:
+        r=urllib.request.Request(u,headers={"User-Agent":UA}); d=json.load(urllib.request.urlopen(r,timeout=30))
+        w=d["waypoints"][0]; print(f"{n:14s} snap_m={w['distance']:>9.0f}  -> {w['location']}")
+    except Exception as e: print(f"{n:14s} FEHLER {str(e)[:60]}")
+    time.sleep(0.4)
+PY
+echo; echo "=== Valhalla pedestrian (valhalla1.openstreetmap.de) ==="
+v() { curl -sS -A "$UA" -m 120 -G "https://valhalla1.openstreetmap.de/route" --data-urlencode "json=$1" | python3 -c "
+import sys,json
 try: d=json.load(sys.stdin)
 except Exception as e: print('  kein JSON'); sys.exit()
-print('  code:',d.get('code'),'|',(d.get('message') or '')[:90])
-rs=d.get('routes') or []
-if rs: print('  km: %.0f'%(rs[0]['distance']/1000))
-for w in d.get('waypoints') or []: print('  wp:',w.get('location'),'snap_m=%.0f'%w.get('distance',0))
+if 'trip' in d: print('  OK km=%.0f'%d['trip']['summary']['length'], 'shape chars:', len(d['trip']['legs'][0]['shape']))
+else: print('  Fehler:', d.get('error_code'), d.get('error'), d.get('status'))
 "; }
-echo "=== radiuses ==="
-echo "Hamburg->Tokio (radiuses 1000)"; q "$R/9.9937,53.5511;139.6917,35.6895?overview=false&radiuses=1000;1000"
-echo "Hamburg->Reykjavik (radiuses 1000)"; q "$R/9.9937,53.5511;-21.9426,64.1466?overview=false&radiuses=1000;1000"
-echo "Hamburg->Kairo (radiuses 1000)"; q "$R/9.9937,53.5511;31.2357,30.0444?overview=false&radiuses=1000;1000"
-echo "Hamburg->Lissabon (radiuses 1000)"; q "$R/9.9937,53.5511;-9.1393,38.7223?overview=false&radiuses=1000;1000"
-echo "Hamburg->Sydney (radiuses 1000)"; q "$R/9.9937,53.5511;151.2093,-33.8688?overview=false&radiuses=1000;1000"
-echo "Hamburg->Sylt Westerland (Insel)"; q "$R/9.9937,53.5511;8.3071,54.9079?overview=false&radiuses=1000;1000"
-echo "Hamburg->Kapstadt"; q "$R/9.9937,53.5511;18.4241,-33.9249?overview=false&radiuses=1000;1000"
+echo "Hamburg->Berlin"; v '{"locations":[{"lat":53.5511,"lon":9.9937},{"lat":52.52,"lon":13.405}],"costing":"pedestrian"}'
+echo "Hamburg->Madrid"; v '{"locations":[{"lat":53.5511,"lon":9.9937},{"lat":40.4168,"lon":-3.7038}],"costing":"pedestrian"}'
+echo "Hamburg->Tokio"; v '{"locations":[{"lat":53.5511,"lon":9.9937},{"lat":35.6895,"lon":139.6917}],"costing":"pedestrian"}'
 
-echo; echo "=== MapLibre Versionen ==="
-curl -sS -m 30 https://repo.maven.apache.org/maven2/org/maplibre/gl/android-sdk/maven-metadata.xml | grep "<version>" | sed 's/ *<[/]*version>//g' | tail -45 | tr '\n' ' '; echo
-V=$(curl -sS -m 30 https://repo.maven.apache.org/maven2/org/maplibre/gl/android-sdk/maven-metadata.xml | grep "<version>" | sed 's/ *<[/]*version>//g' | grep -v -E "globe|pre|beta|alpha|rc|SNAPSHOT" | tail -1)
-echo "gewählte stabile Version: $V"
+echo; echo "=== MapLibre Versionen (Ende der Liste) ==="
+curl -sS -m 30 https://repo.maven.apache.org/maven2/org/maplibre/gl/android-sdk/maven-metadata.xml | grep "<version>" | sed 's/ *<[/]*version>//g' | grep -v -E "pre|globe" | tail -8 | tr '\n' ' '; echo
+V=13.8.0
 B=https://repo.maven.apache.org/maven2/org/maplibre/gl/android-sdk/$V
-curl -sS -m 30 "$B/android-sdk-$V.pom" -o $OUT/ml.pom -w "pom http=%{http_code}\n"
-grep -E "artifactId|<version>|scope" $OUT/ml.pom | tr -s ' ' | tr '\n' ' ' | cut -c1-900; echo
-curl -sS -m 30 "$B/android-sdk-$V.module" -o $OUT/ml.module -w "module http=%{http_code}\n"
-python3 - <<'PY'
-import json
-try:
-    m=json.load(open("diag_out/ml.module"))
-    for v in m.get("variants",[])[:2]:
-        print(" variant",v["name"], {k:v["attributes"][k] for k in v["attributes"] if "android" in k or "jvm" in k or "kotlin" in k or "category" in k})
-except Exception as e: print("module parse:",e)
-PY
-curl -sS -m 120 "$B/android-sdk-$V.aar" -o $OUT/ml.aar -w "aar http=%{http_code} size=%{size_download}\n"
-mkdir -p $OUT/aar && cd $OUT/aar && unzip -q -o ../ml.aar && ls | head -20 && grep -E "minSdk|package" AndroidManifest.xml | head -3
-unzip -q -o classes.jar -d cls
-for c in MapLibre maps/MapView maps/MapLibreMap maps/Style maps/MapLibreMapOptions style/sources/GeoJsonSource style/layers/LineLayer style/layers/CircleLayer style/layers/SymbolLayer style/layers/PropertyFactory camera/CameraUpdateFactory camera/CameraPosition geometry/LatLng geometry/LatLngBounds offline/OfflineManager; do
-  f="cls/org/maplibre/android/$c.class"; [ -f "$f" ] && echo "OK  $c" || echo "FEHLT $c"
-done
-ls cls/org/maplibre/android | head -30
-python3 - <<'PY'
-import struct
-d=open("cls/org/maplibre/android/MapLibre.class","rb").read(8); print("MapLibre.class major:", struct.unpack(">H",d[6:8])[0], "(61=Java17, 55=Java11, 52=Java8)")
-PY
-javap -cp cls -public org.maplibre.android.MapLibre | head -12
-javap -cp cls -public org.maplibre.android.maps.MapLibreMap | grep -E "addOnMapClickListener|addOnMapLongClickListener|animateCamera|setStyle|getUiSettings|setCameraPosition|getCameraPosition|getProjection|setMinZoomPreference" | head
-javap -cp cls -public org.maplibre.android.maps.Style\$Builder | head -14
-javap -cp cls -public org.maplibre.android.style.sources.GeoJsonSource | grep -E "GeoJsonSource\(|setGeoJson" | head
-javap -cp cls -public org.maplibre.android.offline.OfflineManager | grep -E "setMaximumAmbientCacheSize|getInstance" | head
+curl -sS -m 120 "$B/android-sdk-$V.aar" -o $OUT/ml.aar -w "aar $V http=%{http_code}\n"
+mkdir -p $OUT/aar && cd $OUT/aar && unzip -q -o ../ml.aar && unzip -q -o classes.jar -d cls
+for c in maps.MapView maps.MapLibreMap maps.Style maps.UiSettings style.sources.GeoJsonSource style.layers.LineLayer style.layers.CircleLayer style.layers.SymbolLayer style.layers.PropertyFactory camera.CameraUpdateFactory camera.CameraPosition geometry.LatLng geometry.LatLngBounds offline.OfflineManager; do
+  echo "##### $c"; javap -cp cls -public org.maplibre.android.$c 2>&1
+done > ../javap.txt
+wc -l ../javap.txt
 echo done
